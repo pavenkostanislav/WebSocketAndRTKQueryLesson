@@ -1,4 +1,4 @@
-import { createApi } from '@reduxjs/toolkit/query/react';
+import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 /*
 RTK Query пересоздаёт кэш при каждом новом подключении.
@@ -12,7 +12,7 @@ let reconnectLogs = [];
 
 export const websocketApi = createApi({
   reducerPath: 'websocketApi',
-  baseQuery: () => ({ data: null }),
+  baseQuery: fetchBaseQuery({ baseUrl: '/' }),
   endpoints: (builder) => ({
     echo: builder.query({
       queryFn: () => ({ 
@@ -22,7 +22,7 @@ export const websocketApi = createApi({
           connectionState: 'connecting' 
         }
       }),
-      async onCacheEntryAdded(_, { updateCachedData, cacheDataLoaded, cacheEntryRemoved }) {
+      async onCacheEntryAdded(wsUrl, { updateCachedData, cacheDataLoaded, cacheEntryRemoved }) {
         const MAX_RECONNECT_ATTEMPTS = 3;
         let reconnectAttempts = 0;
         let shouldReconnect = true;
@@ -45,21 +45,58 @@ export const websocketApi = createApi({
           await new Promise(resolve => setTimeout(resolve, 1000));
           if (!shouldReconnect) return;
 
-          const socket = new WebSocket('wss://echo.websocket.org');
-          // const socket = new WebSocket('wss://invalid.websocket.org');
+          const socket = new WebSocket(wsUrl);
+
+          // === HEARTBEAT ===
+          const startHeartbeat = () => {
+            heartbeatInterval = setInterval(() => {
+              if (socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({ type: 'ping' }));
+              }
+            }, 30_000); // каждые 30 секунд
+          };
+
+          const stopHeartbeat = () => {
+            if (heartbeatInterval) {
+              clearInterval(heartbeatInterval);
+              heartbeatInterval = null;
+            }
+          };
+          // ================
+
+          window.addEventListener('send', (event) => {
+            if (socket.readyState === WebSocket.OPEN) {
+              socket.send(event.data);
+              globalMessages.push(event.data);
+              updateCachedData(draft => {
+                draft.messages.push({
+                  id: draft.messages.length,
+                  text: event.data,
+                  isOwn: true,
+                });
+              });
+            }
+          });
 
           socket.onopen = () => {
-            reconnectAttempts = 0; // сброс счётчика при успехе
+            reconnectAttempts = 0;
             updateCachedData((draft) => {
               draft.connectionState = 'online';
             });
-            socket.send('Hello from RTK Query!');
+            
+            const event = new MessageEvent('send', { data: 'Добрый день! Поболтаем?' });
+            window.dispatchEvent(event);
+            startHeartbeat();
           };
 
           socket.onmessage = (event) => {
             globalMessages.push(event.data);
             updateCachedData((draft) => {
-              draft.messages = [...globalMessages];
+              draft.messages.push({
+                id: draft.messages.length,
+                text: event.data,
+                isOwn: false,
+              });
             });
           };
 
@@ -67,10 +104,10 @@ export const websocketApi = createApi({
             handleReconnect();
           };
 
-          socket.onclose = () => {
-            updateCachedData((draft) => {
-              draft.connectionState = 'closed';
-            });
+          socket.onclose = async () => {
+              updateCachedData(draft => {
+                draft.connectionState = reconnectAttempts <= MAX_RECONNECT_ATTEMPTS ? 'closed' : 'error';
+              });
           };
 
           const handleReconnect = () => {
@@ -81,21 +118,15 @@ export const websocketApi = createApi({
 
             reconnectAttempts++;
             if (reconnectAttempts <= MAX_RECONNECT_ATTEMPTS) {
-              const logMessage = `⚠️ Попытка #${reconnectAttempts} не удалась. Повтор через 2 сек...`;
-              reconnectLogs.push(logMessage);
+              reconnectLogs.push(`⚠️ Попытка #${reconnectAttempts} не удалась. Повтор через 2 сек...`);
               updateCachedData(draft => {
                 draft.reconnectLogs = [...reconnectLogs];
                 draft.connectionState = 'closed';
               });
 
-              setTimeout(() => {
-                if (shouldReconnect) {
-                  connect();
-                }
-              }, 2000);
+              setTimeout(() => { if (shouldReconnect)  connect() }, 2000);
             } else {
-              const logMessage = `❌ Достигнут лимит попыток (${MAX_RECONNECT_ATTEMPTS}). Переподключение остановлено.`;
-              reconnectLogs.push(logMessage);
+              reconnectLogs.push(`❌ Достигнут лимит попыток (${MAX_RECONNECT_ATTEMPTS}). Переподключение остановлено.`);
               updateCachedData(draft => {
                 draft.reconnectLogs = [...reconnectLogs];
                 draft.connectionState = 'error';
@@ -108,7 +139,7 @@ export const websocketApi = createApi({
             await cacheDataLoaded;
             await cacheEntryRemoved;
           } finally {
-            shouldReconnect = false;
+            shouldReconnect = false; 
             socket.close();
           }
         };

@@ -1,16 +1,63 @@
-# React + Vite
+# 📡 WebSocket Echo Chat
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Демонстрационное приложение чата с использованием **RTK Query** и **WebSocket**.  
+Показывает, как интегрировать реалтайм-соединения в Redux-архитектуру с автоматическим управлением жизненным циклом.
 
-Currently, two official plugins are available:
+![Chat Screenshot](../doc/s09/assets/DemoChat.png)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## React Compiler
+## 🛠️ Технологии
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **React 19+**
+- **Redux Toolkit (RTK Query)**
+- **WebSocket API**
+- **ESLint**
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## ▶️ Запуск
+
+```bash
+npm run dev
+```
+
+Приложение будет доступно по адресу: [http://localhost:5173](http://localhost:5173) (порт может отличаться — смотрите в консоли).
+
+> 💡 По умолчанию используется публичный эхо-сервер: `wss://echo.websocket.org`
+
+---
+
+## 📁 Структура проекта
+
+```bash
+src/
+├── app/                  # Redux store
+├── features/chat/        # Фича "чат"
+│   ├── api/              # RTK Query API
+│   ├── components/       # React-компоненты
+│   ├── hooks/            # Кастомные хуки
+│   └── constants/        # Константы (статусы, URL)
+├── shared/               # Общие константы
+└── index.js              # Точка входа
+```
+
+---
+
+## 🧩 Возможности
+
+- Автоматическое переподключение (до 3 попыток)
+- Отправка и получение сообщений
+- Визуализация состояния соединения
+- Лог переподключений
+- Прокрутка чата вниз при новых сообщениях
+
+---
+
+## 🚀 Сборка для продакшена
+
+```bash
+npm run build
+```
+
+Сборка в папку `dist/`.

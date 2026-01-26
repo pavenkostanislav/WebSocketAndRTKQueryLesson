@@ -1,5 +1,5 @@
 import React from 'react';
-import EchoClient from './components/EchoClient/EchoClient';
+import EchoClient from './features/chat/components/EchoClient/EchoClient';
 
 export default function App() {
   return (

@@ -32,14 +32,19 @@ npm run dev
 
 ```bash
 src/
-├── app/                  # Redux store
-├── features/chat/        # Фича "чат"
-│   ├── api/              # RTK Query API
-│   ├── components/       # React-компоненты
-│   ├── hooks/            # Кастомные хуки
-│   └── constants/        # Константы (статусы, URL)
-├── shared/               # Общие константы
-└── index.js              # Точка входа
+├── app/                        # Redux store
+├── features/chat/              # Фича "чат"
+│   ├── api/                    # RTK Query API
+│   └── components/EchoClient   # React-компоненты
+│       ├── ConnectionLog/      # React-компоненты
+│       ├── MessageSent/        # React-компоненты
+│       ├── MessagesHistory/    # React-компоненты
+│       ├── StatusDot/          # React-компоненты
+│       └── UrlControl/         # React-компоненты
+│   ├── hooks/                  # Кастомные хуки
+│   └── constants/              # Константы (статусы, URL)
+├── shared/                     # Общие константы
+└── main.js                     # Точка входа
 ```
 
 ---

@@ -21,9 +21,7 @@ const MessageSent = ({ data, sendMessage }) => {
         setInputValue('');
     };
 
-    const {
-        connectionState = 'idle',
-    } = data || {};
+    const { connectionState = 'idle' } = data || {};
 
     return (
         <div className="input-area">

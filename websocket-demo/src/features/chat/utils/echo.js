@@ -1,7 +1,8 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import { WebsocketManager } from '../utils/websocketManager';
-import { setConnection, removeConnection } from '../utils/connectionRegistry';
+import { WebsocketManager } from './websocketManager';
+import { setConnection, removeConnection } from './connectionRegistry';
 
+const REDUCE_PATH = 'echo'
 const MAX_RECONNECT_ATTEMPTS = 3;
 const DEFAULT_QUERY_OPTION = {
   data: {
@@ -11,11 +12,11 @@ const DEFAULT_QUERY_OPTION = {
   },
 };
 
-export const chatApi = createApi({
-  reducerPath: 'chatApi',
+export const echo = createApi({
+  reducerPath: REDUCE_PATH,
   baseQuery: fetchBaseQuery({ baseUrl: '/' }),
   endpoints: (builder) => ({
-    connectToChat: builder.query({
+    connectToEcho: builder.query({
       queryFn: () => DEFAULT_QUERY_OPTION,
       async onCacheEntryAdded(wsUrl, { updateCachedData, cacheDataLoaded, cacheEntryRemoved }) {
         let reconnectAttempts = 0;
@@ -110,4 +111,4 @@ export const chatApi = createApi({
   }),
 });
 
-export const { useConnectToChatQuery } = chatApi;
+export const { useConnectToEchoQuery } = echo;

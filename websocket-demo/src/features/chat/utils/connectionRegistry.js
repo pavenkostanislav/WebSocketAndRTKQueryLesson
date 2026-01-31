@@ -1,4 +1,4 @@
-// Простой in-memory реестр
+// in-memory реестр
 const registry = new Map();
 
 export const getConnection = (url) => registry.get(url);

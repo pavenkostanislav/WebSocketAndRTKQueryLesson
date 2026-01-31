@@ -1,18 +1,16 @@
 import { useRef, useCallback } from 'react';
-import { useConnectToChatQuery } from '../api/chatApi';
+import { useConnectToEchoQuery } from '../utils/echo';
 import { getConnection } from '../utils/connectionRegistry';
 
 /**
- * Кастомный хук для управления WebSocket-соединением.
+ * Хук для управления WebSocket-соединением.
  * Предоставляет данные, метод отправки и управление подключением.
  */
-export const useChatConnection = (wsUrl) => {
+export const useChatConnection = (url) => {
   const sendMessageRef = useRef(null);
 
   // Подписываемся на RTK Query endpoint
-  const result = useConnectToChatQuery(wsUrl, {
-    // Отключаем автоматические refetch при фокусе/ reconnect,
-    // так как мы управляем соединением вручную через onCacheEntryAdded
+  const result = useConnectToEchoQuery(url, {
     refetchOnFocus: false,
     refetchOnReconnect: false,
   });
@@ -24,11 +22,11 @@ export const useChatConnection = (wsUrl) => {
 
   // Публичный метод отправки
   const sendMessage = useCallback((message) => {
-    const sendFn = getConnection(wsUrl);
+    const sendFn = getConnection(url);
     if (typeof sendFn === 'function') {
       sendFn(message);
     }
-  }, [wsUrl]);
+  }, [url]);
 
   return {
     ...result,

@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import { useChatConnection } from '../../hooks/useChatConnection';
-import { DEFAULT_WS_URL } from '../../../../shared/constants';
-import UrlControl from './UrlControl/UrlControl';
-import StatusDot from './StatusDot/StatusDot';
-import ConnectionLog from './ConnectionLog/ConnectionLog';
-import MessagesHistory from './MessagesHistory/MessagesHistory';
-import MessageSent from './MessageSent/MessageSent';
-import './EchoClient.css';
+import { useChatConnection } from './hooks/useChatConnection';
+import { DEFAULT_WS_URL } from './constants/connection';
+import UrlControl from './components/UrlControl/UrlControl';
+import StatusDot from './components/StatusDot/StatusDot';
+import ConnectionLog from './components/ConnectionLog/ConnectionLog';
+import MessagesHistory from './components/MessagesHistory/MessagesHistory';
+import MessageSent from './components/MessageSent/MessageSent';
+import './Chat.css';
 
-const EchoClient = () => {
+const Chat = () => {
   const [wsUrl, setWsUrl] = useState(DEFAULT_WS_URL);
   const { data, isLoading, refetch, sendMessage } = useChatConnection(wsUrl);
 
@@ -28,4 +28,4 @@ const EchoClient = () => {
   );
 }
 
-export default EchoClient;
+export default Chat;

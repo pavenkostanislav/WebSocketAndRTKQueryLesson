@@ -1,5 +1,4 @@
-// Управляет одним WebSocket-соединением
-// Чистая функция, без зависимости от Redux или React
+// Класс для управления одним WebSocket-соединением, без зависимости от Redux или React
 export class WebsocketManager {
   constructor(url, callbacks) {
     this.url = url;

@@ -1,11 +1,14 @@
 import React from 'react';
-import EchoClient from './features/chat/components/EchoClient/EchoClient';
+import Chat from './features/Chat/Chat';
+import './App.css';
 
-export default function App() {
+const App = () => {
   return (
-    <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>
+    <div className="app">
       <h1>WebSocket + RTK Query</h1>
-      <EchoClient />
+      <Chat />
     </div>
   );
 }
+
+export default App;
